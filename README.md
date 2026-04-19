@@ -115,7 +115,8 @@ Make sure that the source folder (Downloads) and destination folders are on the 
 
 
 
-
+## For better understanding :- https://drive.google.com/file/d/1GfLSynp6Kp5_ourz9GCli8Wq9cBHC7ZN/view?usp=drive_link   
+## A small video i made regarding what happend so far
 
 
 
