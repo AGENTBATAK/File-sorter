@@ -3,7 +3,7 @@ import os
 
 path = Path(r"C:\Users\swast\Downloads")
 
-dim =[r"C:\Other_things",r"C:\txtss",r"C:\Pdf",r"C:\something",r"C:\Videos",r"C:\application",r"C:\zip_file",r"C:\Other_things"]
+dim =[r"C:\Other_things",r"C:\txtss",r"C:\Pdf",r"C:\something",r"C:\Videos",r"C:\application",r"C:\zip_file"]
 for di in dim:
     #print(di)
     download_path = Path(di)
