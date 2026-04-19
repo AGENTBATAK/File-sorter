@@ -16,4 +16,4 @@ for di in dim:
                 os.replace(file_path, destination)
 
 
-print("\nSuccesfully Sorted the download folder :)")
+print("\nSuccesfully reverted all files back to downloads folder")
