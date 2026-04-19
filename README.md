@@ -2,7 +2,7 @@
 
 ### A simple Python script that organizes your Downloads folder
 
-## 🧾 Overview
+##  Overview
 
 This is a simple Python project that automatically organizes files in your Downloads folder based on their type, such as images, videos, documents, and more. It also includes a reset script that moves all files back into one folder so you can test the organizer multiple times without manually rearranging files.
 
