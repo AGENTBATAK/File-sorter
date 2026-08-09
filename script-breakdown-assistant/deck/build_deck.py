@@ -143,14 +143,22 @@ class Deck:
         frame = textbox(slide, MARGIN + Inches(0.18), Inches(0.48), CONTENT_W, Inches(0.32))
         write(frame, kicker.upper(), size=11, color=AMBER, bold=True, space_after=0, first=True)
 
-        frame = textbox(slide, MARGIN, Inches(0.86), CONTENT_W, Inches(0.6))
-        write(frame, title, size=30, color=WHITE, bold=True, space_after=0, first=True)
+        # Long titles wrap, and a wrapped title must push the subtitle and body down rather
+        # than print on top of them.
+        size = 30 if len(title) <= 56 else 26
+        per_line = 58 if size == 30 else 64
+        lines = max(1, -(-len(title) // per_line))
+        title_h = Inches(0.5) * lines
 
-        top = Inches(1.62)
+        frame = textbox(slide, MARGIN, Inches(0.86), CONTENT_W, title_h)
+        write(frame, title, size=size, color=WHITE, bold=True, space_after=0, first=True)
+
+        top = Inches(0.86) + title_h + Inches(0.16)
         if subtitle:
-            frame = textbox(slide, MARGIN, Inches(1.5), CONTENT_W, Inches(0.4))
+            frame = textbox(slide, MARGIN, Inches(0.86) + title_h + Inches(0.02),
+                            CONTENT_W, Inches(0.4))
             write(frame, subtitle, size=14.5, color=MUTED, space_after=0, first=True)
-            top = Inches(2.06)
+            top = Inches(0.86) + title_h + Inches(0.6)
 
         self._footer(slide)
         return slide, top
@@ -195,7 +203,8 @@ class Deck:
                 accent[i] if isinstance(accent, list) else accent,
             ))
             frame = card.text_frame
-            write(frame, value, size=27, color=WHITE, bold=True, space_after=2, first=True)
+            value_size = 27 if len(value) <= 11 else (21 if len(value) <= 17 else 17)
+            write(frame, value, size=value_size, color=WHITE, bold=True, space_after=2, first=True)
             write(frame, label, size=12.5, color=accent[i] if isinstance(accent, list) else accent,
                   bold=True, space_after=5)
             write(frame, detail, size=11, color=MUTED, line_spacing=1.15, space_after=0)
@@ -275,6 +284,7 @@ class Deck:
 
 def title_slide(deck: Deck):
     slide = deck.blank()
+    deck.count += 1
 
     _no_outline(_fill(
         slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.16), SLIDE_H), AMBER
@@ -339,7 +349,7 @@ def problem_slide(deck: Deck):
         [
             ("3–5 days", "PER FEATURE", "A 1st AD reading and tagging a 100-page script, by hand, during the busiest week of prep"),
             ("$200k+", "PER SHOOT DAY", "What the unit costs when it waits for an element nobody wrote down"),
-            ("Every revision", "RE-BREAK REQUIRED", "So teams skip it, and the schedule silently stops matching the script"),
+            ("Every draft", "NEEDS A RE-BREAK", "So teams skip it, and the schedule silently stops matching the script"),
             ("30%", "OVERAGE THRESHOLD", "Productions past it are dramatically more likely to fail outright"),
         ],
         accent=[CORAL, CORAL, AMBER, CORAL],
@@ -356,7 +366,7 @@ def problem_slide(deck: Deck):
 
 def personas_slide(deck: Deck):
     slide, top = deck.slide(
-        "Users", "Seven people need the same document, for different reasons",
+        "Users", "Seven people, one document, different reasons",
         "The AD owns correctness; everyone else consumes it. That asymmetry drives the whole design.",
     )
     deck.table(
@@ -519,7 +529,7 @@ def linking_slide(deck: Deck):
 
 def confidence_slide(deck: Deck):
     slide, top = deck.slide(
-        "Design principle", "Optimise for recall, because the costs are wildly asymmetric",
+        "Design principle", "Optimise for recall — the costs are wildly asymmetric",
         "A false positive costs one click. A false negative costs a shoot day.",
     )
     y = deck.cards(slide, top, [
@@ -621,7 +631,7 @@ def prototype_slide(deck: Deck):
 
 def evaluation_slide(deck: Deck):
     slide, top = deck.slide(
-        "Evaluation", "Targets we hold ourselves to, and the ones that actually decide it",
+        "Evaluation", "The targets, and the ones that actually decide it",
         "Recall is quoted before precision deliberately.",
     )
     y = deck.table(
@@ -670,7 +680,7 @@ def errors_slide(deck: Deck):
 
 def security_slide(deck: Deck):
     slide, top = deck.slide(
-        "Security, privacy and IP", "Unreleased scripts are the most leak-sensitive documents in the industry",
+        "Security, privacy and IP", "Unreleased scripts are extremely leak-sensitive",
         "A leak would end the product, so this is a first-class requirement rather than a "
         "compliance checkbox.",
     )
@@ -701,7 +711,7 @@ def security_slide(deck: Deck):
 
 def architecture_slide(deck: Deck):
     slide, top = deck.slide(
-        "Architecture", "Stateless services, queued long jobs, GPU only where it earns its cost",
+        "Architecture", "Stateless services, queued jobs, GPU only where it pays",
     )
     gap = Inches(0.22)
     width = int((CONTENT_W - gap * 2) / 3)
@@ -739,7 +749,7 @@ def architecture_slide(deck: Deck):
 
 def roadmap_slide(deck: Deck):
     slide, top = deck.slide(
-        "Delivery", "Six phases, each with an exit criterion rather than a date",
+        "Delivery", "Six phases, each with an exit criterion, not a date",
         "Structure before elements; the review UI early, because it is the data-collection engine "
         "for everything after it.",
     )
@@ -802,17 +812,17 @@ def team_cost_slide(deck: Deck):
 
 def roi_slide(deck: Deck):
     slide, top = deck.slide(
-        "Value", "The saving is not the AD's time — it is the element that never escapes",
+        "Value", "The saving is the element that never escapes",
         "Time saved is the easy argument. Preventing one on-set discovery per production is the "
         "real one.",
     )
     y = deck.cards(slide, top, [
-        ("3–5 days → hours", "FIRST PASS", "Per feature, plus every re-break the team currently skips"),
+        ("Days → hours", "FIRST PASS", "Per feature, plus every re-break the team currently skips"),
         ("~$100k+", "PER AVOIDED INCIDENT", "A half-day of unit time on a mid-size feature, from one missing element"),
-        ("Defensible budgets", "UPSTREAM EFFECT", "Element and day counts traceable to a line of script"),
-    ], accent=[TEAL, TEAL, AMBER], height=Inches(1.45))
+        ("Traceable", "DEFENSIBLE BUDGETS", "Element and day counts traceable to a line of script"),
+    ], accent=[TEAL, TEAL, AMBER], height=Inches(1.35))
 
-    deck.table(
+    y = deck.table(
         slide, y,
         ["Tier", "Price", "For"],
         [
@@ -822,10 +832,10 @@ def roi_slide(deck: Deck):
             ("Studio", "$499+/mo per production", "Multi-unit, collaboration, integrations, SSO, support SLA"),
             ("Enterprise", "Annual contract", "VPC or on-prem, custom integrations, SOC 2 artifacts, CMK"),
         ],
-        widths=[0.16, 0.26, 0.58], row_h=Inches(0.38), size=11.5,
+        widths=[0.16, 0.26, 0.58], row_h=Inches(0.36), size=11.5,
     )
     deck.note(
-        slide, y + Inches(2.35),
+        slide, y,
         "Per-project pricing matches how the industry actually budgets: productions are cost "
         "centres with line items, not perpetual subscriptions.",
         color=AMBER,
@@ -834,7 +844,7 @@ def roi_slide(deck: Deck):
 
 def competition_slide(deck: Deck):
     slide, top = deck.slide(
-        "Competition", "The market is split between breakdown, scheduling, and suites",
+        "Competition", "The market splits breakdown, scheduling and suites",
         "Movie Magic remains the scheduling standard, and therefore the format everything must "
         "interoperate with.",
     )
@@ -870,7 +880,7 @@ def risks_slide(deck: Deck):
             ("Compute cost at scale", "Medium", "Medium", "Distil-size models, aggressive caching, CPU fallback, batch inference"),
             ("Cyclical industry demand", "Medium", "Medium", "Per-project pricing that scales down; commercials and episodic as non-feature segments"),
         ],
-        widths=[0.24, 0.1, 0.12, 0.54], row_h=Inches(0.42), size=10.5,
+        widths=[0.24, 0.1, 0.12, 0.54], row_h=Inches(0.48), size=10.5,
     )
 
 
